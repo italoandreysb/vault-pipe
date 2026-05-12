@@ -1,50 +1,59 @@
 # Vault Docker 2.0
 
-Gerenciamento de credenciais com HashiCorp Vault + autenticação automatizada em serviços (UniFi Ubiquiti).
+Eliminate hardcoded credentials from scripts and config files. Centrally manage SSH keys, passwords, and API tokens using HashiCorp Vault, then consume them on-demand in your automation.
 
-## Visão geral
+## How it works
 
-O projeto sobe uma instância containerizada do Vault via Docker Compose e utiliza a API REST para obter secrets armazenados. As credenciais recuperadas podem ser usadas para realizar logins e facilitar a automação.
+```
+.env (Vault addr/token)
+        |
+        v
+  +----------+       +--------+       +----------+
+  | Vault    | ----> | Python | ----> |  Linux   |
+  | (secrets)|  API  | script |  SSH  | servers  |
+  +----------+       +--------+       +----------+
+```
 
-## Pré-requisitos
+A lightweight Vault dev server runs via Docker Compose. Your Python script authenticates with a token, fetches secrets, and uses them to connect to targets (SSH, telnet,  etc.) — no plaintext files, no hardcoded passwords.
 
-- Docker e Docker Compose
+## Prerequisites
+
+- Docker + Docker Compose
 - Python 3.8+
 
-## Passo a passo
+## Quick start
 
 ```bash
-# 1. Clone e entre no diretório
-cd vault-docker-2.0
-
-# 2. Configure as variáveis de ambiente
-cp .env.example .env
-# Edite .env com seus valores (URL, token, path do secret, UNIFI_URL)
-
-# 3. Inicie o Vault
+# 1. Start Vault
 docker compose --env-file .env up -d
 
-# 4. Crie o ambiente virtual e instale as dependências
+# 2. Prepare Python environment
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-# 5. Popule um secret no Vault (exemplo)
+# 3. Store a secret (example: SSH credentials)
 curl -sk \
-  -H "X-Vault-Token: $VAULT_TOKEN" \
+  -H "X-Vault-Token: root" \
   --request POST \
-  --data '{"data": {"username": "admin", "password": "senha123"}}' \
-  "$VAULT_URL/v1/infraestrutura/data/Example-host"
+  --data '{"data": {"ip": "192.168.1.1", "username": "admin", "password": "secret123"}}' \
+  "http://localhost:8200/v1/infraestrutura/data/controladora-unifi"
 
-# 6. Execute o script
+# 4. Run
 python app.py
 ```
 
-## Variáveis de ambiente (.env)
+## Configuration (`.env`)
 
-| Variável | Descrição |
+| Variable | Purpose |
 |---|---|
-| `VAULT_URL` | URL do Vault (ex: `http://localhost:8200`) |
-| `VAULT_TOKEN` | Token de autenticação do Vault |
-| `VAULT_SECRET_PATH` | Caminho do secret no Vault |
-| `UNIFI_URL` | URL do controlador UniFi (ex: `https://unifi:8443`) |
+| `VAULT_URL` | Vault server address (e.g. `http://localhost:8200`) |
+| `VAULT_TOKEN` | Authentication token |
+| `VAULT_SECRET_PATH` | Path to the secret in Vault |
+| `VAULT_VERSION` | Vault Docker image tag |
+| `VAULT_PORT` | Host port mapped to Vault (8200) |
+| `VAULT_ROOT_TOKEN` | Dev root token (container only) |
+
+## Extending
+
+Call `vault_connection()` from your own scripts to get a dict of secrets, or use `ssh_execute(ip, user, password)` to run remote commands. Add new connectors in `app.py` following the same pattern.
