@@ -4,7 +4,7 @@ Gerenciamento de credenciais com HashiCorp Vault + autenticação automatizada e
 
 ## Visão geral
 
-O projeto sobe uma instância dev do Vault via Docker Compose e utiliza a API REST para obter secrets armazenados. As credenciais recuperadas são usadas para realizar login automático em controladores UniFi, servindo como base para automação de infraestrutura.
+O projeto sobe uma instância containerizada do Vault via Docker Compose e utiliza a API REST para obter secrets armazenados. As credenciais recuperadas podem ser usadas para realizar logins e facilitar a automação.
 
 ## Pré-requisitos
 
