@@ -1,4 +1,4 @@
-# Vault Docker 2.0
+# Vault Pipe Docker 2.0
 
 Eliminate hardcoded credentials from scripts and config files. Centrally manage SSH keys, passwords, and API tokens using HashiCorp Vault, then consume them on-demand in your automation.
 
