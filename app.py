@@ -21,8 +21,14 @@ response = requests.get(url, headers=headers)
 
 data = response.json()["data"]["data"]
 
-print("Usuário:", data["username"])
-print("Senha:", data["password"])
+
+# Dev tools
+# print("IP:", data["ip"])
+# print("Usuário:", data["username"])
+# print("Senha:", data["password"])
+
+
+# Controladora
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -35,6 +41,6 @@ login_resp = session.post(f"{UNIFI_URL}/api/login", json=login_payload)
 if login_resp.status_code == 200:
     print("Login UniFi OK!")
     sites = session.get(f"{UNIFI_URL}/api/self/sites").json()
-    print("Sites:", sites)
+    #print("Sites:", sites)
 else:
     print("Falha login UniFi:", login_resp.status_code, login_resp.text)
