@@ -22,25 +22,32 @@ response = requests.get(url, headers=headers)
 data = response.json()["data"]["data"]
 
 
-# Dev tools
+#############
+# Dev tools #
+#############
 # print("IP:", data["ip"])
 # print("Usuário:", data["username"])
 # print("Senha:", data["password"])
 
 
-# Controladora
+# Integration with unifi controller
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+def unifi_integration():
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-session = requests.Session()
-session.verify = False
+    session = requests.Session()
+    session.verify = False
 
-login_payload = {"username": data["username"], "password": data["password"]}
-login_resp = session.post(f"{UNIFI_URL}/api/login", json=login_payload)
+    login_payload = {"username": data["username"], "password": data["password"]}
+    login_resp = session.post(f"{UNIFI_URL}/api/login", json=login_payload)
 
-if login_resp.status_code == 200:
-    print("Login UniFi OK!")
-    sites = session.get(f"{UNIFI_URL}/api/self/sites").json()
-    #print("Sites:", sites)
-else:
-    print("Falha login UniFi:", login_resp.status_code, login_resp.text)
+    if login_resp.status_code == 200:
+        print("Login UniFi OK!")
+        sites = session.get(f"{UNIFI_URL}/api/self/sites").json()
+        #print("Sites:", sites)
+    else:
+        print("Falha login UniFi:", login_resp.status_code, login_resp.text)
+
+
+# Running
+unifi_integration()
